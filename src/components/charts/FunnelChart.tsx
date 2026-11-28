@@ -48,23 +48,21 @@ export function FunnelChart({ stages, amountFormat = "aedCompact", showConversio
                   <span>from {prev.name}</span>
                 </div>
               ) : null}
-              <div className="grid grid-cols-[minmax(6rem,9rem)_1fr] items-center gap-3 sm:grid-cols-[10rem_1fr]">
+              <div className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1.5 sm:grid-cols-[9rem_1fr_9rem]">
                 <span className="truncate text-[13px] font-medium text-ink-2" title={s.name}>
                   {s.name}
                 </span>
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="h-6 min-w-0 flex-1 rounded-[4px] bg-surface-3/60">
-                    <div
-                      className="h-full rounded-[4px] transition-[width] duration-500"
-                      style={{ width: `${Math.max(w, metric(s) > 0 ? 1.5 : 0)}%`, background: ordinalColor(i, stages.length) }}
-                      title={`${s.name}: ${formatNumber(s.count)} deals${s.amount !== undefined ? `, ${formatValue(s.amount, amountFormat)}` : ""}`}
-                    />
-                  </div>
-                  <span className="w-[7.5rem] shrink-0 text-right text-[12.5px] sm:w-36">
-                    <span className="tabular font-semibold text-ink">{formatNumber(s.count)}</span>
-                    {s.amount !== undefined ? <span className="tabular text-ink-3"> · {formatValue(s.amount, amountFormat)}</span> : null}
-                  </span>
+                <div className="col-span-2 row-start-2 h-6 min-w-0 rounded-[4px] bg-surface-3/60 sm:col-span-1 sm:col-start-2 sm:row-start-1">
+                  <div
+                    className="h-full rounded-[4px] transition-[width] duration-500"
+                    style={{ width: `${Math.max(w, metric(s) > 0 ? 1.5 : 0)}%`, background: ordinalColor(i, stages.length) }}
+                    title={`${s.name}: ${formatNumber(s.count)} deals${s.amount !== undefined ? `, ${formatValue(s.amount, amountFormat)}` : ""}`}
+                  />
                 </div>
+                <span className="whitespace-nowrap text-right text-[12.5px] sm:col-start-3">
+                  <span className="tabular font-semibold text-ink">{formatNumber(s.count)}</span>
+                  {s.amount !== undefined ? <span className="tabular text-ink-3"> · {formatValue(s.amount, amountFormat)}</span> : null}
+                </span>
               </div>
             </li>
           );

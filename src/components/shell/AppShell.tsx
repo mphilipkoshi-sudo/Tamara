@@ -118,7 +118,9 @@ export function AppShell({ portal, nav, user, dataAsOf, topBarActions, logoutAct
             <div className="flex items-center gap-2">
               {dataAsOf}
               {topBarActions}
-              <ThemeToggle className="hidden sm:inline-flex" />
+              <div className="hidden sm:block">
+                <ThemeToggle />
+              </div>
             </div>
           </div>
         </header>

@@ -1,9 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { Bar, BarChart as RBarChart, CartesianGrid, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { axisFormat, formatValue, type ValueFormat } from "../ui/format";
 import { seriesColor, type SeriesSpec } from "./palette";
-import { ChartLegend, SrDataTable, TooltipBox, axisTick } from "./parts";
+import { ChartLegend, SrDataTable, TooltipBox, axisTick, dataMax, niceTicks } from "./parts";
 import type { Datum } from "./TimeSeriesChart";
 
 export type BarChartProps = {
@@ -20,13 +21,26 @@ export type BarChartProps = {
   showValues?: boolean;
   height?: number;
   legend?: boolean;
-  /** Width reserved for category labels in "bars" orientation. Default 120. */
+  /** Width reserved for category labels in "bars" orientation. Default 140. */
   categoryWidth?: number;
   ariaLabel: string;
 };
 
 /** Thin bars (max 24px), 4px rounded data end, square at the baseline, 2px surface gap between stacked parts. */
+function useNarrow() {
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return narrow;
+}
+
 export function BarChart(p: BarChartProps) {
+  const narrow = useNarrow();
   const orientation = p.orientation ?? "columns";
   const horizontal = orientation === "bars";
   const vFmt = p.valueFormat ?? "number";
@@ -36,6 +50,8 @@ export function BarChart(p: BarChartProps) {
   const showValues = (p.showValues ?? horizontal) && p.series.length === 1 && !p.stacked;
   const height = p.height ?? (horizontal ? Math.max(160, p.data.length * 36 + 32) : 280);
   const tipFmt: ValueFormat = vFmt === "aed" || vFmt === "aedExact" ? "aedCompact" : vFmt;
+  const ticks = niceTicks(dataMax(p.data, p.series.map((s) => s.key), p.stacked));
+  const scale = ticks ? { ticks, domain: [0, ticks[ticks.length - 1]] as [number, number], interval: 0 as const } : {};
   const radius = (i: number): [number, number, number, number] => {
     const isTop = !p.stacked || i === p.series.length - 1;
     if (!isTop) return [0, 0, 0, 0];
@@ -52,14 +68,14 @@ export function BarChart(p: BarChartProps) {
           <RBarChart
             data={p.data}
             layout={horizontal ? "vertical" : "horizontal"}
-            margin={{ top: 12, right: showValues && horizontal ? 64 : 16, bottom: 0, left: 0 }}
+            margin={{ top: 12, right: showValues && horizontal ? 76 : 16, bottom: 0, left: 0 }}
             barGap={2}
             barCategoryGap={horizontal ? "28%" : "24%"}
           >
             <CartesianGrid horizontal={!horizontal} vertical={horizontal} stroke="var(--grid)" />
             {horizontal ? (
               <>
-                <XAxis type="number" tickFormatter={axisFormat(vFmt)} tick={axisTick} tickLine={false} axisLine={false} />
+                <XAxis type="number" {...scale} tickFormatter={axisFormat(vFmt)} tick={axisTick} tickLine={false} axisLine={false} />
                 <YAxis
                   type="category"
                   dataKey={p.categoryKey}
@@ -67,7 +83,7 @@ export function BarChart(p: BarChartProps) {
                   tick={{ ...axisTick, fill: "var(--ink-2)" }}
                   tickLine={false}
                   axisLine={{ stroke: "var(--axis)" }}
-                  width={p.categoryWidth ?? 120}
+                  width={narrow ? Math.min(p.categoryWidth ?? 140, 96) : (p.categoryWidth ?? 140)}
                   interval={0}
                 />
               </>
@@ -82,7 +98,7 @@ export function BarChart(p: BarChartProps) {
                   tickMargin={8}
                   minTickGap={8}
                 />
-                <YAxis tickFormatter={axisFormat(vFmt)} tick={axisTick} tickLine={false} axisLine={false} width={52} />
+                <YAxis {...scale} tickFormatter={axisFormat(vFmt)} tick={axisTick} tickLine={false} axisLine={false} width={52} />
               </>
             )}
             <Tooltip

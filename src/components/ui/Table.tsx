@@ -19,7 +19,7 @@ export type TableColumn = {
   /** CSS width, e.g. "12rem" or "30%". */
   width?: string;
   /** Hide this column below a breakpoint to keep phones readable. */
-  hideBelow?: "sm" | "md" | "lg";
+  hideBelow?: "sm" | "md" | "lg" | "xl" | "2xl";
   /** Emphasise (semibold ink) – e.g. the name column. */
   strong?: boolean;
 };
@@ -56,7 +56,7 @@ type TableProps = {
   className?: string;
 };
 
-const hideCls = { sm: "max-sm:hidden", md: "max-md:hidden", lg: "max-lg:hidden" } as const;
+const hideCls = { sm: "max-sm:hidden", md: "max-md:hidden", lg: "max-lg:hidden", xl: "max-xl:hidden", "2xl": "max-2xl:hidden" } as const;
 
 function compare(a: unknown, b: unknown): number {
   const na = a === null || a === undefined || a === "";
@@ -113,7 +113,7 @@ export function Table({
 
   return (
     <div
-      className={cn("scrollbar-thin relative w-full overflow-auto", className)}
+      className={cn("scrollbar-thin relative w-full overflow-auto rounded-[inherit]", className)}
       style={maxHeight ? { maxHeight } : undefined}
     >
       <table className="w-full border-separate border-spacing-0 text-left text-[13.5px]">

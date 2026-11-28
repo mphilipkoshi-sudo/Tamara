@@ -16,7 +16,7 @@ import {
 } from "recharts";
 import { axisFormat, formatValue, type ValueFormat } from "../ui/format";
 import { seriesColor, type SeriesSpec } from "./palette";
-import { ChartLegend, SrDataTable, TooltipBox, axisTick } from "./parts";
+import { ChartLegend, SrDataTable, TooltipBox, axisTick, dataMax, niceTicks } from "./parts";
 
 export type Datum = Record<string, string | number | null>;
 
@@ -73,6 +73,27 @@ function Frame({ p, kind, children }: { p: TimeSeriesProps; kind: "line" | "area
   );
 }
 
+function yScale(p: TimeSeriesProps & { stacked?: boolean }) {
+  const max = Math.max(dataMax(p.data, p.series.map((s) => s.key), p.stacked), p.reference?.value ?? 0);
+  const ticks = niceTicks(max);
+  return ticks ? { ticks, domain: [0, ticks[ticks.length - 1]] as [number, number], interval: 0 as const } : {};
+}
+
+function endLabelContent(color: string, last: number, vFmt: ValueFormat) {
+  return function EndLabel(lp: unknown) {
+    const { x, y, index, value } = lp as { x?: number; y?: number; index?: number; value?: unknown };
+    if (index !== last || x === undefined || y === undefined) return null;
+    return (
+      <g>
+        <circle cx={x} cy={y} r={4} fill={color} stroke="var(--surface)" strokeWidth={2} />
+        <text x={x + 9} y={y + 4} fontSize={12} fontWeight={600} fill="var(--ink)">
+          {formatValue(value, vFmt === "aed" || vFmt === "aedExact" ? "aedCompact" : vFmt)}
+        </text>
+      </g>
+    );
+  };
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function renderTooltip(p: TimeSeriesProps, tp: any) {
   const { active, payload, label } = tp;
@@ -98,7 +119,7 @@ export function LineChart(p: TimeSeriesProps) {
   return (
     <Frame p={p} kind="line">
       <ResponsiveContainer width="100%" height="100%">
-        <RLineChart data={p.data} margin={{ ...margin, right: endLabel ? 56 : 16 }}>
+        <RLineChart data={p.data} margin={{ ...margin, right: endLabel ? 76 : 16 }}>
           <CartesianGrid vertical={false} stroke="var(--grid)" />
           <XAxis
             dataKey={p.xKey}
@@ -109,14 +130,14 @@ export function LineChart(p: TimeSeriesProps) {
             minTickGap={16}
             tickMargin={8}
           />
-          <YAxis tickFormatter={axisFormat(vFmt)} tick={axisTick} tickLine={false} axisLine={false} width={52} />
+          <YAxis {...yScale(p)} tickFormatter={axisFormat(vFmt)} tick={axisTick} tickLine={false} axisLine={false} width={52} />
           <Tooltip content={(tp) => renderTooltip(p, tp)} cursor={{ stroke: "var(--axis)", strokeWidth: 1 }} />
           {p.reference ? (
             <ReferenceLine
               y={p.reference.value}
               stroke="var(--ink-3)"
               strokeWidth={1}
-              label={{ value: p.reference.label, position: "insideTopRight", fill: "var(--ink-3)", fontSize: 11.5 }}
+              label={{ value: p.reference.label, position: "insideTopLeft", fill: "var(--ink-3)", fontSize: 11.5 }}
             />
           ) : null}
           {p.series.map((s, i) => (
@@ -135,21 +156,7 @@ export function LineChart(p: TimeSeriesProps) {
               isAnimationActive={false}
             >
               {endLabel && i === 0 ? (
-                <LabelList
-                  dataKey={s.key}
-                  content={(lp) => {
-                    const { x, y, index, value } = lp as { x?: number; y?: number; index?: number; value?: unknown };
-                    if (index !== last || x === undefined || y === undefined) return null;
-                    return (
-                      <g>
-                        <circle cx={x} cy={y} r={4} fill={colors[i]} stroke="var(--surface)" strokeWidth={2} />
-                        <text x={x + 9} y={y + 4} fontSize={12} fontWeight={600} fill="var(--ink)">
-                          {formatValue(value, vFmt === "aed" || vFmt === "aedExact" ? "aedCompact" : vFmt)}
-                        </text>
-                      </g>
-                    );
-                  }}
-                />
+                <LabelList dataKey={s.key} content={endLabelContent(colors[i], last, vFmt)} />
               ) : null}
             </Line>
           ))}
@@ -163,10 +170,12 @@ export function LineChart(p: TimeSeriesProps) {
 export function AreaChart(p: TimeSeriesProps & { stacked?: boolean }) {
   const { xFmt, vFmt, colors } = common(p);
   const gid = useId().replace(/:/g, "");
+  const endLabel = (p.endLabel ?? p.series.length === 1) && !p.stacked;
+  const last = p.data.length - 1;
   return (
     <Frame p={p} kind="area">
       <ResponsiveContainer width="100%" height="100%">
-        <RAreaChart data={p.data} margin={margin}>
+        <RAreaChart data={p.data} margin={{ ...margin, right: endLabel ? 76 : 16 }}>
           <defs>
             {p.series.map((s, i) => (
               <linearGradient key={s.key} id={`${gid}-${i}`} x1="0" y1="0" x2="0" y2="1">
@@ -185,14 +194,14 @@ export function AreaChart(p: TimeSeriesProps & { stacked?: boolean }) {
             minTickGap={16}
             tickMargin={8}
           />
-          <YAxis tickFormatter={axisFormat(vFmt)} tick={axisTick} tickLine={false} axisLine={false} width={52} />
+          <YAxis {...yScale(p)} tickFormatter={axisFormat(vFmt)} tick={axisTick} tickLine={false} axisLine={false} width={52} />
           <Tooltip content={(tp) => renderTooltip(p, tp)} cursor={{ stroke: "var(--axis)", strokeWidth: 1 }} />
           {p.reference ? (
             <ReferenceLine
               y={p.reference.value}
               stroke="var(--ink-3)"
               strokeWidth={1}
-              label={{ value: p.reference.label, position: "insideTopRight", fill: "var(--ink-3)", fontSize: 11.5 }}
+              label={{ value: p.reference.label, position: "insideTopLeft", fill: "var(--ink-3)", fontSize: 11.5 }}
             />
           ) : null}
           {p.series.map((s, i) => (
@@ -208,7 +217,9 @@ export function AreaChart(p: TimeSeriesProps & { stacked?: boolean }) {
               activeDot={{ r: 4.5, strokeWidth: 2, stroke: "var(--surface)", fill: colors[i] }}
               connectNulls
               isAnimationActive={false}
-            />
+            >
+              {endLabel && i === 0 ? <LabelList dataKey={s.key} content={endLabelContent(colors[i], last, vFmt)} /> : null}
+            </Area>
           ))}
         </RAreaChart>
       </ResponsiveContainer>

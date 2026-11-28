@@ -18,9 +18,11 @@ export default async function ShellPreview({ searchParams }: { searchParams: Pro
       dataAsOf={<DataAsOf asOf={SAMPLE_AS_OF} syncedAt="2026-11-26T06:00:00Z" />}
       topBarActions={
         portal === "ceo" ? (
-          <ButtonLink href="/design/shell?portal=sales" size="sm" variant="ghost" leadingIcon={<Eye className="size-4" />} className="hidden md:inline-flex">
-            Sales view
-          </ButtonLink>
+          <span className="hidden md:block">
+            <ButtonLink href="/design/shell?portal=sales" size="sm" variant="ghost" leadingIcon={<Eye className="size-4" />}>
+              Sales view
+            </ButtonLink>
+          </span>
         ) : null
       }
     >

@@ -7,6 +7,7 @@ export * from "./crm";
 export * from "./targets";
 export * from "./erp";
 export * from "./finance";
+export * from "./payroll";
 export * from "./marketing";
 export * from "./teams";
 export {

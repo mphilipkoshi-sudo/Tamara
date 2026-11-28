@@ -39,8 +39,9 @@ export async function getLatestMessages(
       id: teamsChannels.id,
       name: teamsChannels.displayName,
       description: teamsChannels.description,
-      count: sql<number>`(select count(*) from ${teamsMessages} where ${teamsMessages.channelId} = ${teamsChannels.id})`,
-      latest: sql<string | null>`(select max(${teamsMessages.createdAt}) from ${teamsMessages} where ${teamsMessages.channelId} = ${teamsChannels.id})`,
+      // fully qualified: inside the subquery an unqualified "id" would bind to teams_messages.id
+      count: sql<number>`(select count(*) from teams_messages m where m.channel_id = teams_channels.id)`,
+      latest: sql<string | null>`(select max(m.created_at) from teams_messages m where m.channel_id = teams_channels.id)`,
     })
     .from(teamsChannels)
     .where(f.channelId ? eq(teamsChannels.id, f.channelId) : undefined)

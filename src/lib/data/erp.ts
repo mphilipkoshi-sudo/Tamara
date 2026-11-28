@@ -214,7 +214,7 @@ export async function listOpenOrders(user: SessionUser, f: { status?: "to_delive
       salespersonId: salesOrders.salespersonId,
       dealId: salesOrders.dealId,
       daysLate: sql<number>`cast(julianday(${asOf}) - julianday(${salesOrders.promisedDate}) as integer)`,
-      skus: sql<string>`(select group_concat(distinct ${salesOrderLines.sku}) from ${salesOrderLines} where ${salesOrderLines.orderId} = ${salesOrders.id})`,
+      skus: sql<string>`(select group_concat(distinct l.sku) from sales_order_lines l where l.order_id = sales_orders.id)`,
     })
     .from(salesOrders)
     .where(and(sql`${salesOrders.status} <> 'delivered'`, f.status ? eq(salesOrders.status, f.status) : undefined))
@@ -277,7 +277,8 @@ async function incomingBySku(skus?: string[]) {
     })
     .from(purchaseOrderLines)
     .innerJoin(purchaseOrders, eq(purchaseOrders.id, purchaseOrderLines.orderId))
-    .where(and(sql`${purchaseOrders.status} <> 'received'`, skus ? (skus.length ? inArray(purchaseOrderLines.sku, skus) : sql`0`) : undefined))
+    // quantity > 0: the ERP has PO lines with quantity 0 (e.g. PO-00171 / TT-1001) that bring no stock
+    .where(and(sql`${purchaseOrders.status} <> 'received'`, sql`${purchaseOrderLines.quantity} > 0`, skus ? (skus.length ? inArray(purchaseOrderLines.sku, skus) : sql`0`) : undefined))
     .groupBy(purchaseOrderLines.sku);
   return new Map(rows.map((r) => [r.sku, { qty: n(r.qty), next: r.next }]));
 }
@@ -360,7 +361,7 @@ export interface IncomingStockRow {
   overdue: boolean;
 }
 
-/** Lines of purchase orders not yet received, by expected date. (POs with no lines are listed in getPurchaseOrderSummary.) */
+/** Lines (quantity > 0) of purchase orders not yet received, by expected date. POs with no/zero lines still appear in getPurchaseOrderSummary().open. */
 export async function getIncomingStock(user: SessionUser): Promise<IncomingStockRow[]> {
   assertAccess(user, "erp");
   const db = await getDb();
@@ -382,7 +383,7 @@ export async function getIncomingStock(user: SessionUser): Promise<IncomingStock
     .from(purchaseOrderLines)
     .innerJoin(purchaseOrders, eq(purchaseOrders.id, purchaseOrderLines.orderId))
     .leftJoin(products, eq(products.sku, purchaseOrderLines.sku))
-    .where(sql`${purchaseOrders.status} <> 'received'`)
+    .where(and(sql`${purchaseOrders.status} <> 'received'`, sql`${purchaseOrderLines.quantity} > 0`))
     .orderBy(asc(purchaseOrders.expectedDate), asc(purchaseOrders.id));
   return rows.map((r) => ({ ...r, lineTotalAed: r2(r.lineTotalAed), overdue: !!r.expectedDate && r.expectedDate < asOf }));
 }
@@ -505,7 +506,7 @@ export async function getPurchaseOrderSummary(user: SessionUser, f: DateRange = 
       status: purchaseOrders.status,
       amountTotalAed: purchaseOrders.amountTotalAed,
       note: purchaseOrders.note,
-      lineCount: sql<number>`(select count(*) from ${purchaseOrderLines} where ${purchaseOrderLines.orderId} = ${purchaseOrders.id})`,
+      lineCount: sql<number>`(select count(*) from purchase_order_lines l where l.order_id = purchase_orders.id)`,
     })
     .from(purchaseOrders)
     .where(isOpen)

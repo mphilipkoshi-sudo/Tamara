@@ -40,26 +40,24 @@ export function StatTile({ label, value, format = "text", delta, sparkline, icon
         <p className="truncate text-[13px] font-medium text-ink-2">{label}</p>
         {icon ? <span className="text-ink-3 [&>svg]:size-4">{icon}</span> : null}
       </div>
-      <div className="mt-3 flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p
-            className={cn(
-              "truncate font-semibold tracking-[-0.025em] text-ink",
-              hero ? "text-[44px] leading-[1.05] sm:text-[52px]" : "text-[28px] leading-8",
-            )}
-          >
-            {display}
-          </p>
-          {delta || hint ? (
-            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
-              {delta ? <DeltaPill delta={delta} /> : null}
-              {delta ? <span className="text-ink-3">{delta.label}</span> : null}
-              {hint ? <span className="text-ink-3">{hint}</span> : null}
-            </div>
-          ) : null}
+      <p
+        className={cn(
+          "mt-3 whitespace-nowrap font-semibold tracking-[-0.025em] text-ink",
+          hero ? "text-[40px] leading-[1.05] sm:text-[52px]" : "text-[28px] leading-8",
+        )}
+      >
+        {display}
+      </p>
+      {delta || hint || sparkline ? (
+        <div className="mt-2 flex items-end justify-between gap-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px]">
+            {delta ? <DeltaPill delta={delta} /> : null}
+            {delta ? <span className="text-ink-3">{delta.label}</span> : null}
+            {hint ? <span className="text-ink-3">{hint}</span> : null}
+          </div>
+          {sparkline ? <div className="-mb-1 h-9 w-20 shrink-0 sm:w-24">{sparkline}</div> : null}
         </div>
-        {sparkline ? <div className="h-10 w-24 shrink-0 sm:w-28">{sparkline}</div> : null}
-      </div>
+      ) : null}
     </>
   );
   const classes = cn(

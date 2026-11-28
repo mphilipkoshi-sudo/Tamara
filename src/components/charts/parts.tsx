@@ -68,8 +68,10 @@ export function SrDataTable({
   headers: string[];
   rows: (string | number)[][];
 }) {
+  // Wrapped in a sr-only div: a <table> ignores width:1px and keeps its content width, which widened phone pages.
   return (
-    <table className="sr-only">
+    <div className="sr-only">
+    <table>
       <caption>{caption}</caption>
       <thead>
         <tr>
@@ -88,7 +90,31 @@ export function SrDataTable({
         ))}
       </tbody>
     </table>
+    </div>
   );
 }
 
 export const axisTick = { fill: "var(--ink-3)", fontSize: 11.5 } as const;
+
+/** Clean y-axis ticks from 0: steps of 1, 2, 2.5 or 5 x 10^n, so compact labels never round (no "1.4M" for 1.35M). */
+export function niceTicks(max: number, target = 4): number[] | undefined {
+  if (!Number.isFinite(max) || max <= 0) return undefined;
+  const raw = max / target;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? 10 * mag;
+  const ticks: number[] = [];
+  for (let v = 0; v < max + step * 0.999; v += step) ticks.push(Math.round(v * 1e6) / 1e6);
+  return ticks;
+}
+
+/** Largest value across series (summed per row when stacked). Returns NaN if any value is negative. */
+export function dataMax(data: Record<string, unknown>[], keys: string[], stacked?: boolean): number {
+  let max = 0;
+  for (const row of data) {
+    const vals = keys.map((k) => Number(row[k]) || 0);
+    if (vals.some((v) => v < 0)) return Number.NaN;
+    const m = stacked ? vals.reduce((a, b) => a + b, 0) : Math.max(0, ...vals);
+    if (m > max) max = m;
+  }
+  return max;
+}
