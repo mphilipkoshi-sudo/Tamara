@@ -1,26 +1,344 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Tamra design tokens.
+ * Every colour is a CSS variable so light/dark swap in one place.
+ * Dark applies when the OS prefers dark (unless the user forced light),
+ * or when <html data-theme="dark"> is set by the theme toggle.
+ * Chart series colours were validated with the dataviz palette validator
+ * (adjacent CVD dE >= 8, normal-vision dE >= 15) against the card surfaces below.
+ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  color-scheme: light;
+
+  /* Surfaces: warm sand plane, ivory cards */
+  --canvas: #f6f2ea;
+  --surface: #fffdf8;
+  --surface-2: #f9f5ee;
+  --surface-3: #f0eadf;
+  --overlay: rgba(28, 25, 21, 0.42);
+
+  /* Lines */
+  --line: rgba(28, 25, 21, 0.09);
+  --line-strong: rgba(28, 25, 21, 0.16);
+
+  /* Ink */
+  --ink: #1c1915;
+  --ink-2: #5f574b;
+  --ink-3: #7d7466;
+
+  /* Brand: date-palm green, date-amber accent */
+  --brand: #1f5e45;
+  --brand-strong: #164532;
+  --brand-soft: #e3efe7;
+  --brand-ink: #1f5e45;
+  --on-brand: #ffffff;
+  --accent: #c47a1a;
+  --accent-soft: #f8ead3;
+  --accent-ink: #9a5c0c;
+  --on-accent: #1c1915;
+  --ring: rgba(31, 94, 69, 0.45);
+
+  /* Status (text-safe steps; always pair with icon + label) */
+  --success: #0d7a34;
+  --success-soft: #e2f2e6;
+  --warning: #9a6200;
+  --warning-soft: #fbefd4;
+  --danger: #b8322a;
+  --danger-soft: #f9e3e0;
+  --info: #2f5fb8;
+  --info-soft: #e4ecf9;
+
+  /* Status marks (for chart marks / dots, not text) */
+  --status-good: #0aac23;
+  --status-warning: #fbb315;
+  --status-serious: #f18a59;
+  --status-critical: #dc3c3d;
+
+  /* Categorical chart series, fixed order (never cycled) */
+  --series-1: #1f7a57; /* palm green */
+  --series-2: #d4861c; /* date amber */
+  --series-3: #3a6fd0; /* gulf blue */
+  --series-4: #c9507f; /* rose */
+  --series-5: #7a5fd4; /* violet */
+  --series-6: #b59a12; /* gold */
+  --series-7: #11999a; /* teal */
+  --series-8: #d8473e; /* red */
+  --series-muted: #c9c0b1;
+
+  /* Ordinal ramp (funnel stages), light to dark, one hue */
+  --ordinal-1: #80bf9e;
+  --ordinal-2: #55a37f;
+  --ordinal-3: #2e8a62;
+  --ordinal-4: #1f6d4c;
+  --ordinal-5: #14533a;
+
+  /* Chart chrome */
+  --grid: #ece6db;
+  --axis: #cfc6b7;
+
+  /* Executive rail (CEO sidebar, CEO auth panel) */
+  --exec-bg: #173f30;
+  --exec-bg-2: #1e4d3b;
+  --exec-ink: #f3eee4;
+  --exec-ink-2: rgba(243, 238, 228, 0.66);
+  --exec-line: rgba(243, 238, 228, 0.1);
+  --exec-gold: #e3ad57;
+
+  /* Depth */
+  --shadow-xs: 0 1px 0 rgba(28, 25, 21, 0.04);
+  --shadow-card: 0 1px 2px rgba(28, 25, 21, 0.04), 0 4px 16px -6px rgba(28, 25, 21, 0.08);
+  --shadow-pop: 0 2px 6px rgba(28, 25, 21, 0.06), 0 18px 48px -12px rgba(28, 25, 21, 0.22);
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --canvas: #12100d;
+    --surface: #1c1915;
+    --surface-2: #221e19;
+    --surface-3: #2a251f;
+    --overlay: rgba(0, 0, 0, 0.6);
+    --line: rgba(255, 246, 230, 0.08);
+    --line-strong: rgba(255, 246, 230, 0.15);
+    --ink: #f1ece3;
+    --ink-2: #ada392;
+    --ink-3: #8a8172;
+    --brand: #2e9a6d;
+    --brand-strong: #5cc08f;
+    --brand-soft: rgba(46, 154, 109, 0.16);
+    --brand-ink: #5cc08f;
+    --on-brand: #0b1510;
+    --accent: #d99130;
+    --accent-soft: rgba(217, 145, 48, 0.16);
+    --accent-ink: #e3a04a;
+    --on-accent: #1c1915;
+    --ring: rgba(92, 192, 143, 0.5);
+    --success: #56c779;
+    --success-soft: rgba(86, 199, 121, 0.14);
+    --warning: #e8b04a;
+    --warning-soft: rgba(232, 176, 74, 0.14);
+    --danger: #f07a70;
+    --danger-soft: rgba(240, 122, 112, 0.14);
+    --info: #7fa8f0;
+    --info-soft: rgba(127, 168, 240, 0.14);
+    --series-1: #2e9a6d;
+    --series-2: #c9821f;
+    --series-3: #5a8de8;
+    --series-4: #dc6a97;
+    --series-5: #9686ec;
+    --series-6: #a8901c;
+    --series-7: #22a6a3;
+    --series-8: #e5635a;
+    --series-muted: #4a443b;
+    --ordinal-1: #a8dcc0;
+    --ordinal-2: #79c39f;
+    --ordinal-3: #4ea67c;
+    --ordinal-4: #2e8a62;
+    --ordinal-5: #1f6d4c;
+    --grid: #2b2620;
+    --axis: #4a433a;
+    --exec-bg: #0f1d17;
+    --exec-bg-2: #16291f;
+    --shadow-xs: 0 1px 0 rgba(0, 0, 0, 0.2);
+    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -10px rgba(0, 0, 0, 0.5);
+    --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.4), 0 24px 60px -12px rgba(0, 0, 0, 0.7);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #12100d;
+  --surface: #1c1915;
+  --surface-2: #221e19;
+  --surface-3: #2a251f;
+  --overlay: rgba(0, 0, 0, 0.6);
+  --line: rgba(255, 246, 230, 0.08);
+  --line-strong: rgba(255, 246, 230, 0.15);
+  --ink: #f1ece3;
+  --ink-2: #ada392;
+  --ink-3: #8a8172;
+  --brand: #2e9a6d;
+  --brand-strong: #5cc08f;
+  --brand-soft: rgba(46, 154, 109, 0.16);
+  --brand-ink: #5cc08f;
+  --on-brand: #0b1510;
+  --accent: #d99130;
+  --accent-soft: rgba(217, 145, 48, 0.16);
+  --accent-ink: #e3a04a;
+  --on-accent: #1c1915;
+  --ring: rgba(92, 192, 143, 0.5);
+  --success: #56c779;
+  --success-soft: rgba(86, 199, 121, 0.14);
+  --warning: #e8b04a;
+  --warning-soft: rgba(232, 176, 74, 0.14);
+  --danger: #f07a70;
+  --danger-soft: rgba(240, 122, 112, 0.14);
+  --info: #7fa8f0;
+  --info-soft: rgba(127, 168, 240, 0.14);
+  --series-1: #2e9a6d;
+  --series-2: #c9821f;
+  --series-3: #5a8de8;
+  --series-4: #dc6a97;
+  --series-5: #9686ec;
+  --series-6: #a8901c;
+  --series-7: #22a6a3;
+  --series-8: #e5635a;
+  --series-muted: #4a443b;
+  --ordinal-1: #a8dcc0;
+  --ordinal-2: #79c39f;
+  --ordinal-3: #4ea67c;
+  --ordinal-4: #2e8a62;
+  --ordinal-5: #1f6d4c;
+  --grid: #2b2620;
+  --axis: #4a433a;
+  --exec-bg: #0f1d17;
+  --exec-bg-2: #16291f;
+  --shadow-xs: 0 1px 0 rgba(0, 0, 0, 0.2);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -10px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 2px 8px rgba(0, 0, 0, 0.4), 0 24px 60px -12px rgba(0, 0, 0, 0.7);
+}
+
+/* `dark:` utilities follow the same rule as the tokens. Prefer tokens; use dark: sparingly. */
+@custom-variant dark {
+  &:where([data-theme="dark"], [data-theme="dark"] *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:root:not([data-theme="light"]), :root:not([data-theme="light"]) *) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-overlay: var(--overlay);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
+  --color-series-3: var(--series-3);
+  --color-series-4: var(--series-4);
+  --color-series-5: var(--series-5);
+  --color-series-6: var(--series-6);
+  --color-series-7: var(--series-7);
+  --color-series-8: var(--series-8);
+  --color-exec: var(--exec-bg);
+  --color-exec-2: var(--exec-bg-2);
+  --color-exec-ink: var(--exec-ink);
+  --color-exec-ink-2: var(--exec-ink-2);
+  --color-exec-line: var(--exec-line);
+  --color-exec-gold: var(--exec-gold);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Display serif: brand moments only (landing hero, auth titles, page titles). Never for numbers. */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --radius-card: 1rem;
+  --radius-control: 0.625rem;
+
+  --shadow-xs: var(--shadow-xs);
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-slide-up: slide-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-slide-in-left: slide-in-left 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slide-in-left {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+@keyframes shimmer {
+  0% { opacity: 0.55; }
+  50% { opacity: 1; }
+  100% { opacity: 0.55; }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  ::selection {
+    background: var(--brand-soft);
+    color: var(--ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Recharts focus outline on the svg wrapper is noisy */
+  .recharts-wrapper:focus,
+  .recharts-surface:focus,
+  .recharts-wrapper *:focus {
+    outline: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Subtle paper grain for brand surfaces */
+  .tamra-grain {
+    background-image: radial-gradient(rgba(28, 25, 21, 0.035) 1px, transparent 1px);
+    background-size: 3px 3px;
+  }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
 }
