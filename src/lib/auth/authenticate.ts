@@ -9,6 +9,7 @@ import { users } from "../db/schema";
 import { PORTAL_ROLE, type Portal } from "./constants";
 import { getLockState } from "./lockout";
 import { bootstrapCeoIfNeeded } from "./bootstrap";
+import { applyCeoRecoveryIfRequested } from "./recovery";
 import { getDummyHash, verifyPassword } from "./password";
 
 export type AuthFailure = "invalid" | "locked";
@@ -36,7 +37,10 @@ export async function authenticate(input: {
   const fail = (reason: string, userId: string | null = null) =>
     logEvent({ userId, type: "login_failed", detail: { email, portal, reason }, ip, at: now.toISOString() });
 
-  const lock = await getLockState(email, now);
+  // Owner-configured recovery (RECOVER_CEO_*): exact, single-use credentials; also lifts a lockout.
+  const recovered = portal === "ceo" && (await applyCeoRecoveryIfRequested(email, input.password, ip));
+
+  const lock = recovered ? { locked: false as const, lockedUntil: null } : await getLockState(email, now);
   if (lock.locked) {
     await fail("locked");
     const retry = lock.lockedUntil ? Math.max(1, Math.ceil((Date.parse(lock.lockedUntil) - now.getTime()) / 1000)) : 900;

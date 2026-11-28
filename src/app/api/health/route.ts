@@ -2,6 +2,7 @@ import "server-only";
 
 import { getClient } from "@/lib/db/client";
 import { passwordPolicyError } from "@/lib/auth/password";
+import { getRecoveryStatus } from "@/lib/auth/recovery";
 
 // Public deployment check. Says only whether each setting is present and the DB answers; never any value.
 export const runtime = "nodejs";
@@ -39,6 +40,15 @@ export async function GET() {
   } catch (err) {
     database = `error: ${err instanceof Error ? err.message.split("\n")[0].slice(0, 160) : "unknown"}`;
   }
+  let recovery: Record<string, unknown> = { active: false };
+  try {
+    const r = await getRecoveryStatus();
+    recovery = r.active
+      ? { active: true, problem: r.problem, used: r.used, warning: "Delete RECOVER_CEO_EMAIL and RECOVER_CEO_PASSWORD once you can sign in." }
+      : r;
+  } catch {
+    /* database error already reported */
+  }
   const ok = database === "ok" && configured.sessionSecret;
-  return Response.json({ ok, database, dataSynced, hasUsers: users > 0, configured, seedCeoProblem: users > 0 ? null : seedCeoProblem }, { status: ok ? 200 : 503 });
+  return Response.json({ ok, database, dataSynced, hasUsers: users > 0, configured, seedCeoProblem: users > 0 ? null : seedCeoProblem, recovery }, { status: ok ? 200 : 503 });
 }

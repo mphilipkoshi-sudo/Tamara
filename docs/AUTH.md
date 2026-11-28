@@ -128,3 +128,17 @@ passwords. Passwords are never printed.
 `npx vitest run src/lib/auth` — hashing, JWT round-trip / tamper / alg=none / wrong key / door binding / expiry,
 `safeNext`, lock maths, cross-door refusal, neutral errors, lockout and unlock against a temp libSQL DB, audit
 redaction and CEO-only listing, user management.
+
+## CEO account recovery
+
+If the CEO can no longer sign in (forgotten password, locked out, deactivated):
+
+1. In the hosting environment (Vercel → Settings → Environment Variables, Production) set
+   `RECOVER_CEO_EMAIL` and `RECOVER_CEO_PASSWORD` (12+ characters, letters and numbers), then redeploy.
+2. Sign in at `/ceo/login` with exactly those credentials.
+   - If a CEO has that email, its password is reset and the account reactivated (a lockout is lifted).
+   - If no user has that email, a new CEO is created; deactivate the old account in Users.
+   - A sales account with that email is never changed.
+3. Delete both variables. `/api/health` shows `recovery.active: true` until you do.
+
+Each recovery password works once (an HMAC fingerprint is kept in the audit log), and every use is audited.
