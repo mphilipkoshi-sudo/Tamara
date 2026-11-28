@@ -8,6 +8,7 @@ import { getDb } from "../db/client";
 import { users } from "../db/schema";
 import { PORTAL_ROLE, type Portal } from "./constants";
 import { getLockState } from "./lockout";
+import { bootstrapCeoIfNeeded } from "./bootstrap";
 import { getDummyHash, verifyPassword } from "./password";
 
 export type AuthFailure = "invalid" | "locked";
@@ -41,6 +42,8 @@ export async function authenticate(input: {
     const retry = lock.lockedUntil ? Math.max(1, Math.ceil((Date.parse(lock.lockedUntil) - now.getTime()) / 1000)) : 900;
     return { ok: false, error: "locked", retryAfterSeconds: retry };
   }
+
+  if (portal === "ceo") await bootstrapCeoIfNeeded(email);
 
   const db = await getDb();
   const row = (await db.select().from(users).where(eq(users.email, email)).limit(1))[0];
