@@ -5,6 +5,7 @@ import {
   getCollectionsByMonth,
   getCrmSummary,
   getDataAsOf,
+  getLastSync,
   getDso,
   getLatestMessages,
   getPipelineByStage,
@@ -37,6 +38,7 @@ import { shortStage } from "@/components/ceo/stages";
 import { clip, monthStart, shiftYears } from "@/components/ceo/params";
 import { AlertsPreview } from "@/components/extras";
 import { ExportButton } from "@/components/extras/ExportButton";
+import { RefreshDataButton } from "@/components/ceo/RefreshDataButton";
 import { getRevenueBetween } from "./_lib/queries";
 
 export const metadata = { title: "Overview" };
@@ -44,6 +46,7 @@ export const metadata = { title: "Overview" };
 export default async function CeoOverview() {
   const user = await requireUser(["ceo"]);
   const asOf = await getDataAsOf();
+  const lastSync = await getLastSync(user);
   const year = Number(asOf.slice(0, 4));
   const mStart = monthStart(asOf);
   const ytdStart = `${year}-01-01`;
@@ -110,7 +113,8 @@ export default async function CeoOverview() {
         title="The business at a glance"
         description={`Month to date is 1–${Number(asOf.slice(8, 10))} ${formatMonth(curMonth)}; year to date starts 1 Jan ${year}. Every figure is computed from the synced records.`}
         actions={
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-start gap-2">
+            <RefreshDataButton empty={!lastSync} />
             <ExportButton dataset="summary" label="Executive summary" />
             <ButtonLink href="/ceo/chat" variant="primary" size="sm" trailingIcon={<ArrowRight className="size-4" />}>
               Ask Tamra
