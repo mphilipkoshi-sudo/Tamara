@@ -5,6 +5,7 @@ import path from "node:path";
 import { createClient, type Client } from "@libsql/client";
 import { assertAccess, type Domain, type SessionUser } from "@/lib/contracts";
 import { validateSql } from "./sql-guard";
+import { databaseAuthToken, databaseUrl } from "@/lib/db/client";
 
 export const SQL_TIMEOUT_MS = 5000;
 const MAX_CELL_CHARS = 400;
@@ -40,7 +41,7 @@ export async function runReadOnlySql(user: SessionUser, sql: string, opts: { max
   const v = validateSql(sql, opts);
   if (!v.ok) throw new SqlToolError(v.reason, "rejected");
 
-  const url = process.env.DATABASE_URL || "file:./data/tamra.db";
+  const url = databaseUrl();
   const t0 = Date.now();
   const raw = url.startsWith("file:") ? await runLocal(fileUrlToPath(url), v.wrapped) : await runRemote(url, v.wrapped);
   const truncated = raw.rows.length > v.limit;
@@ -160,7 +161,7 @@ const g = globalThis as unknown as { __tamraChatSqlClient?: Client };
 
 function remoteClient(url: string): Client {
   if (!g.__tamraChatSqlClient) {
-    g.__tamraChatSqlClient = createClient({ url, authToken: process.env.DATABASE_AUTH_TOKEN || undefined });
+    g.__tamraChatSqlClient = createClient({ url, authToken: databaseAuthToken() });
   }
   return g.__tamraChatSqlClient;
 }
