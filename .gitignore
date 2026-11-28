@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local data and secrets (repo is public: never commit these)
+/data/
+/.local/
+*.db
+*.db-journal
+!.env.example
