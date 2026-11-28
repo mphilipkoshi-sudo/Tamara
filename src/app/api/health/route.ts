@@ -13,7 +13,7 @@ export async function GET() {
     databaseToken: set("DATABASE_AUTH_TOKEN", "TURSO_AUTH_TOKEN", "LIBSQL_AUTH_TOKEN"),
     sessionSecret: (process.env.SESSION_SECRET ?? "").length >= 32,
     cronSecret: set("CRON_SECRET"),
-    tamraApiKey: set("TAMRA_API_KEY"),
+    tamraApiKey: set("TAMRA_API_KEY", "TAMARA_API_KEY"),
     anthropicApiKey: set("ANTHROPIC_API_KEY"),
     seedCeo: set("SEED_CEO_EMAIL") && set("SEED_CEO_PASSWORD"),
   };

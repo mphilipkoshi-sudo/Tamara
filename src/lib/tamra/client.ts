@@ -125,7 +125,7 @@ export async function tamraGet<T>(path: string, params?: Params): Promise<T> {
       limiter.requests++;
       res = await fetch(url, {
         headers: {
-          Authorization: `Bearer ${process.env.TAMRA_API_KEY || "proxy-injected"}`,
+          Authorization: `Bearer ${process.env.TAMRA_API_KEY || process.env.TAMARA_API_KEY || "proxy-injected"}`,
           Accept: "application/json",
         },
         cache: "no-store",

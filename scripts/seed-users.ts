@@ -49,7 +49,7 @@ async function crmOwners(): Promise<{ id: string; name: string; email: string; t
   console.log("owners table is empty (sync not run yet); fetching /crm/v3/owners from the Tamra API");
   const base = (process.env.TAMRA_API_BASE || "https://tamra-company-apis-saqr-academy.vercel.app").replace(/\/$/, "");
   const r = await fetch(`${base}/crm/v3/owners`, {
-    headers: { Authorization: `Bearer ${process.env.TAMRA_API_KEY || "proxy-injected"}` },
+    headers: { Authorization: `Bearer ${process.env.TAMRA_API_KEY || process.env.TAMARA_API_KEY || "proxy-injected"}` },
   });
   if (!r.ok) throw new Error(`GET /crm/v3/owners failed: HTTP ${r.status}`);
   const body = (await r.json()) as {
